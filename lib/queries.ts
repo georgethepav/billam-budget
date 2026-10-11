@@ -11,10 +11,12 @@ import {
   categoryRules,
   csvImports,
   plannedPayments,
+  childcareDays,
 } from "@/db/schema";
 import {
   weekRange,
   lastWeekRange,
+  schoolWeekRange,
   monthRange,
   projectMonthEnd,
   isoDate,
@@ -92,6 +94,21 @@ async function accountNets() {
 // Daily closing balance for the main current account. Each point is the
 // running sum of all amount_pence up to and including that day; the dashboard
 // already treats this as "the Lloyds Joint balance" so we stay consistent.
+// Current (Mon-Fri) school week's childcare arrangements. Empty rows array
+// means it's a regular school week and the UI should fall back to the
+// default "At school" indicator.
+export async function getKidsScheduleThisWeek() {
+  const { start, end } = schoolWeekRange();
+  const rows = await db
+    .select()
+    .from(childcareDays)
+    .where(
+      and(gte(childcareDays.date, start), lte(childcareDays.date, end))
+    )
+    .orderBy(asc(childcareDays.date));
+  return { start, end, rows };
+}
+
 export async function getBalanceProgression(): Promise<{
   accountName: string | null;
   points: { date: string; balancePence: number }[];

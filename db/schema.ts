@@ -125,6 +125,20 @@ export const plannedPayments = pgTable("planned_payments", {
     .notNull(),
 });
 
+// Per-day childcare arrangement during school holidays. If a date has a row
+// it is treated as a holiday day; if not, the day is assumed to be a regular
+// school day. `afternoonCarer` null means the same carer covers all day.
+export const childcareDays = pgTable("childcare_days", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  date: date("date").notNull().unique(),
+  morningCarer: text("morning_carer").notNull(),
+  afternoonCarer: text("afternoon_carer"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
 // Small key/value store for app-level settings that aren't env vars and don't
 // warrant their own table (e.g. the projected monthly income override).
 export const appSettings = pgTable("app_settings", {
@@ -160,3 +174,4 @@ export type Subscription = typeof subscriptions.$inferSelect;
 export type CsvImport = typeof csvImports.$inferSelect;
 export type AppSetting = typeof appSettings.$inferSelect;
 export type PlannedPayment = typeof plannedPayments.$inferSelect;
+export type ChildcareDay = typeof childcareDays.$inferSelect;

@@ -19,6 +19,7 @@ import {
   getDaysSinceLastUpload,
   getCategoryOptions,
   getUncategorised,
+  getKidsScheduleThisWeek,
 } from "@/lib/queries-cached";
 import { formatPence, formatPenceCompact } from "@/lib/money";
 import { formatDisplayDate, formatDayDate, daysLeftInWeek } from "@/lib/dates";
@@ -32,6 +33,8 @@ import { UncategorisedPanel } from "@/components/uncategorised-panel";
 import { CategoryDonut } from "@/components/dashboard-charts";
 import { HealthRing, HubCard } from "@/components/dashboard-hub";
 import { ThisWeek } from "@/components/this-week";
+import { KidsSchedule } from "@/components/kids-schedule";
+import { Baby } from "lucide-react";
 
 export const metadata = { title: "Dashboard - Billam Family Budget" };
 
@@ -48,6 +51,7 @@ export default async function DashboardPage() {
     daysSinceUpload,
     categoryOptions,
     uncategorised,
+    kidsWeek,
   ] = await Promise.all([
     getHouseholdPosition(),
     getSavingsGoalsWithProgress(),
@@ -60,6 +64,7 @@ export default async function DashboardPage() {
     getDaysSinceLastUpload(),
     getCategoryOptions(),
     getUncategorised(30),
+    getKidsScheduleThisWeek(),
   ]);
 
   const balStatus = balanceStatus(position.lloydsBalancePence);
@@ -220,6 +225,28 @@ export default async function DashboardPage() {
             )}
           </div>
         </div>
+      </HubCard>
+
+      <HubCard
+        title="Kids this week"
+        description={
+          kidsWeek.rows.length > 0
+            ? "Half-term - who's covering each day"
+            : "At school all week"
+        }
+        icon={<Baby className="h-5 w-5 text-muted-foreground" />}
+        accent={kidsWeek.rows.length > 0}
+        defaultOpen={kidsWeek.rows.length > 0}
+      >
+        <KidsSchedule
+          weekStart={kidsWeek.start}
+          rows={kidsWeek.rows.map((r) => ({
+            date: r.date,
+            morningCarer: r.morningCarer,
+            afternoonCarer: r.afternoonCarer,
+            notes: r.notes,
+          }))}
+        />
       </HubCard>
 
       <HubCard

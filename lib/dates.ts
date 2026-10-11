@@ -47,6 +47,18 @@ export function weekRange(ref: Date = new Date()): {
 
 // The most recently completed Tue-Mon week. The household uploads last week's
 // export, so "this week" is usually empty - last week is the useful view.
+// School week: always Monday-Friday regardless of the Tuesday budget-week
+// convention. Used by the kids schedule bar.
+export function schoolWeekRange(ref: Date = new Date()): {
+  start: string;
+  end: string;
+} {
+  const d = startOfWeek(ref, { weekStartsOn: 1 });
+  const fri = new Date(d);
+  fri.setDate(fri.getDate() + 4);
+  return { start: isoDate(d), end: isoDate(fri) };
+}
+
 export function lastWeekRange(ref: Date = new Date()): {
   start: string;
   end: string;

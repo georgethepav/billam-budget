@@ -34,6 +34,10 @@ export const getBalanceProgression = cached(
   q.getBalanceProgression,
   ["getBalanceProgression"]
 );
+export const getKidsScheduleThisWeek = cached(
+  q.getKidsScheduleThisWeek,
+  ["getKidsScheduleThisWeek"]
+);
 export const getAverageMonthlyOverdraftInterestPence = cached(
   q.getAverageMonthlyOverdraftInterestPence,
   ["getAverageMonthlyOverdraftInterestPence"]

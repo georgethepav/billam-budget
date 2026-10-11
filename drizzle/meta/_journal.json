@@ -22,6 +22,13 @@
       "when": 1779127797128,
       "tag": "0002_add_planned_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1791732207404,
+      "tag": "0003_wild_payback",
+      "breakpoints": true
     }
   ]
 }

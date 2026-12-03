@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { plannedPayments } from "@/db/schema";
-import { setHolidayFundPence } from "@/lib/settings";
+import { setHolidayFundPence, setAustraliaFundPence } from "@/lib/settings";
 import { revalidateHousehold } from "@/lib/cache";
 
 function revalidate() {
@@ -59,5 +59,13 @@ export async function setHolidayFund(pence: number) {
     throw new Error("Fund must be zero or a positive number");
   }
   await setHolidayFundPence(pence);
+  revalidate();
+}
+
+export async function setAustraliaFund(pence: number) {
+  if (!Number.isFinite(pence) || pence < 0) {
+    throw new Error("Budget must be zero or a positive number");
+  }
+  await setAustraliaFundPence(pence);
   revalidate();
 }

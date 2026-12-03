@@ -5,7 +5,7 @@
 import { cached } from "./cache";
 import * as q from "./queries";
 
-export { VARIABLE_CATEGORIES, HOLIDAY_2026 } from "./queries";
+export { VARIABLE_CATEGORIES, HOLIDAY_2026, AUSTRALIA_TRIP } from "./queries";
 export type { TxFilters } from "./queries";
 
 // Dynamic: depends on filters/search/pagination - must never be cached.

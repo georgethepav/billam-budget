@@ -58,3 +58,19 @@ export async function getHolidayFundPence(): Promise<number> {
 export async function setHolidayFundPence(pence: number): Promise<void> {
   await setSetting(HOLIDAY_FUND_KEY, String(Math.max(0, Math.round(pence))));
 }
+
+const AUSTRALIA_FUND_KEY = "australia_trip_fund_pence";
+export const DEFAULT_AUSTRALIA_FUND_PENCE = 610000; // 6,100 - Dec 2026 estimate
+
+export async function getAustraliaFundPence(): Promise<number> {
+  const raw = await getSetting(AUSTRALIA_FUND_KEY);
+  if (raw == null || raw.trim() === "") return DEFAULT_AUSTRALIA_FUND_PENCE;
+  const n = Number(raw);
+  return Number.isFinite(n)
+    ? Math.max(0, Math.round(n))
+    : DEFAULT_AUSTRALIA_FUND_PENCE;
+}
+
+export async function setAustraliaFundPence(pence: number): Promise<void> {
+  await setSetting(AUSTRALIA_FUND_KEY, String(Math.max(0, Math.round(pence))));
+}

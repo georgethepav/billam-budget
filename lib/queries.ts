@@ -23,7 +23,11 @@ import {
   monthsUntilGoal,
   OUTLOOK_GOAL_DATE,
 } from "./dates";
-import { getIncomeOverridePence, getHolidayFundPence } from "./settings";
+import {
+  getIncomeOverridePence,
+  getHolidayFundPence,
+  getAustraliaFundPence,
+} from "./settings";
 import { computeOutlook } from "./outlook";
 
 export const VARIABLE_CATEGORIES = [
@@ -37,9 +41,14 @@ export const VARIABLE_CATEGORIES = [
 ] as const;
 
 // Ring-fenced holiday spend for the rest of 2026 (excludes the Australia
-// trip, which is the separate "Melbourne accommodation" savings goal).
+// trip, which has its own fund below).
 // Transactions can be categorised to this so the fund can be tracked.
 export const HOLIDAY_2026 = "Holiday 2026";
+
+// The Christmas 2026 / New Year 2027 Australia trip. Its own category so
+// flights, parking, accommodation and trip spend are tracked against a trip
+// budget instead of reading as overspend elsewhere.
+export const AUSTRALIA_TRIP = "Australia 26/27";
 
 export async function getAccounts() {
   return db.select().from(bankAccounts).orderBy(asc(bankAccounts.accountName));
@@ -497,10 +506,12 @@ export async function getHeadlines() {
 
 // Average monthly spend per variable category over the last `months` complete
 // calendar months (so the current, partial month doesn't drag the average
-// down). Returns a map keyed by category -> average pence.
+// down). Returns a plain object keyed by category -> average pence. It must
+// NOT be a Map: this is wrapped in unstable_cache, which JSON-serialises the
+// result, and a Map comes back from a cache hit as `{}` (no .get).
 export async function getAverageVariableSpendPerMonth(
   months = 3
-): Promise<Map<string, number>> {
+): Promise<Record<string, number>> {
   const buckets = new Map<string, number[]>();
   const ref = new Date();
   for (let i = 1; i <= months; i += 1) {
@@ -513,10 +524,10 @@ export async function getAverageVariableSpendPerMonth(
       buckets.set(cat, prev);
     }
   }
-  const out = new Map<string, number>();
+  const out: Record<string, number> = {};
   for (const [cat, arr] of buckets) {
     const avg = arr.reduce((a, b) => a + b, 0) / Math.max(1, arr.length);
-    out.set(cat, Math.round(avg));
+    out[cat] = Math.round(avg);
   }
   return out;
 }
@@ -677,6 +688,7 @@ export async function getCategoryOptions(): Promise<string[]> {
     "Income",
     "Transfer",
     HOLIDAY_2026,
+    AUSTRALIA_TRIP,
   ]);
   for (const r of rows) set.add(r.category);
   for (const c of VARIABLE_CATEGORIES) set.add(c);
@@ -859,8 +871,9 @@ export function getTopSpendsLastWeek(limit = 10) {
 
 // This-month actual for a budget target, matched by category OR subcategory
 // name (fixed costs map to subcategories like "Mortgage", "Council Tax").
+// Returns a plain object, not a Map - see getAverageVariableSpendPerMonth.
 export async function getBudgetActualsThisMonth(): Promise<
-  Map<string, number>
+  Record<string, number>
 > {
   const { start, end } = monthRange();
   const rows = await db
@@ -879,14 +892,13 @@ export async function getBudgetActualsThisMonth(): Promise<
     )
     .groupBy(transactions.category, transactions.subcategory);
 
-  const map = new Map<string, number>();
+  const out: Record<string, number> = {};
   for (const r of rows) {
     const amt = Number(r.total);
-    if (r.category) map.set(r.category, (map.get(r.category) ?? 0) + amt);
-    if (r.subcategory)
-      map.set(r.subcategory, (map.get(r.subcategory) ?? 0) + amt);
+    if (r.category) out[r.category] = (out[r.category] ?? 0) + amt;
+    if (r.subcategory) out[r.subcategory] = (out[r.subcategory] ?? 0) + amt;
   }
-  return map;
+  return out;
 }
 
 // Apple bill transactions grouped by amount, so each recurring sub can be
@@ -964,6 +976,23 @@ export async function getHolidaySpentPence(): Promise<number> {
   return Number(rows[0]?.total ?? 0);
 }
 
+// Everything paid so far towards the Australia trip (no date floor - the
+// flights were booked well before the trip).
+export async function getAustraliaSpentPence(): Promise<number> {
+  const rows = await db
+    .select({
+      total: sql<number>`coalesce(sum(-${transactions.amountPence}), 0)`,
+    })
+    .from(transactions)
+    .where(
+      and(
+        eq(transactions.category, AUSTRALIA_TRIP),
+        eq(transactions.isExcluded, false)
+      )
+    );
+  return Math.max(0, Number(rows[0]?.total ?? 0));
+}
+
 export async function getPlannedPayments() {
   return db
     .select()
@@ -981,6 +1010,8 @@ export async function getOutlookModel() {
     planned,
     holidayFundPence,
     holidaySpentPence,
+    australiaFundPence,
+    australiaSpentPence,
   ] = await Promise.all([
     getTotalSaved(),
     getBudgetTargets(),
@@ -998,6 +1029,8 @@ export async function getOutlookModel() {
     getPlannedPayments(),
     getHolidayFundPence(),
     getHolidaySpentPence(),
+    getAustraliaFundPence(),
+    getAustraliaSpentPence(),
   ]);
 
   const sumByType = (type: string) =>
@@ -1047,6 +1080,8 @@ export async function getOutlookModel() {
     plannedTotalPence,
     holidayFundPence,
     holidaySpentPence,
+    australiaFundPence,
+    australiaSpentPence,
     monthsRemaining,
     goalTargetPence: goal.targetPence,
   };

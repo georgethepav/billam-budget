@@ -23,6 +23,7 @@ import {
   updatePlannedPayment,
   deletePlannedPayment,
   setHolidayFund,
+  setAustraliaFund,
 } from "@/app/actions/outlook";
 
 type VarTarget = { id: string; category: string; monthlyTargetPence: number };
@@ -88,6 +89,9 @@ export function OutlookWhatIf({
   const [holidayFund, setHolidayFundValue] = useState(
     toPounds(inputs.holidayFundPence)
   );
+  const [australiaFund, setAustraliaFundValue] = useState(
+    toPounds(inputs.australiaFundPence)
+  );
   const months = useMemo(
     () => monthOptions(todayIso, goalDate),
     [todayIso, goalDate]
@@ -114,8 +118,9 @@ export function OutlookWhatIf({
         })),
         plannedTotalPence,
         holidayFundPence: toPence(holidayFund),
+        australiaFundPence: toPence(australiaFund),
       }),
-    [inputs, income, vars, plannedTotalPence, holidayFund]
+    [inputs, income, vars, plannedTotalPence, holidayFund, australiaFund]
   );
 
   function saveVar(id: string, value: string) {
@@ -162,6 +167,17 @@ export function OutlookWhatIf({
         toast.success("Holiday 2026 fund updated");
       } catch {
         toast.error("Could not save the holiday fund");
+      }
+    });
+  }
+
+  function saveAustraliaFund() {
+    start(async () => {
+      try {
+        await setAustraliaFund(toPence(australiaFund));
+        toast.success("Australia trip budget updated");
+      } catch {
+        toast.error("Could not save the Australia trip budget");
       }
     });
   }
@@ -287,7 +303,7 @@ export function OutlookWhatIf({
         <p className="text-sm font-medium">Holiday 2026 fund</p>
         <p className="text-xs text-muted-foreground">
           Ring-fenced for the rest of 2026&apos;s holidays (not the Australia
-          trip — that&apos;s the Melbourne savings goal). Categorise
+          trip - that has its own budget below). Categorise
           transactions as &quot;Holiday 2026&quot; to track spend against it.
         </p>
         <div className="flex flex-wrap items-center gap-3">
@@ -311,6 +327,38 @@ export function OutlookWhatIf({
               {formatPence(result.holidayReservePence)}
             </span>{" "}
             remaining (reserved against the projection)
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-2 border-t pt-4">
+        <p className="text-sm font-medium">Australia trip</p>
+        <p className="text-xs text-muted-foreground">
+          Whole-trip budget (flights, parking, accommodation, car hire, days
+          out). Categorise transactions as &quot;Australia 26/27&quot; and
+          they count as paid here instead of as everyday overspend.
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="space-y-1">
+            <Label className="text-xs">Trip budget (£)</Label>
+            <Input
+              value={australiaFund}
+              onChange={(e) => setAustraliaFundValue(e.target.value)}
+              onBlur={saveAustraliaFund}
+              disabled={pending}
+              inputMode="decimal"
+              className="h-9 w-32 tabular-nums"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">
+              {formatPence(result.australiaSpentPence)}
+            </span>{" "}
+            paid ·{" "}
+            <span className="font-medium text-foreground">
+              {formatPence(result.australiaReservePence)}
+            </span>{" "}
+            still to pay (reserved against the projection)
           </p>
         </div>
       </div>

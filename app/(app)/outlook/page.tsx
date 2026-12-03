@@ -29,7 +29,7 @@ export default async function OutlookPage() {
     ...model.inputs,
     variable: model.inputs.variable.map((v) => ({
       category: v.category,
-      monthlyPence: avgSpend.get(v.category) ?? v.monthlyPence,
+      monthlyPence: avgSpend[v.category] ?? v.monthlyPence,
     })),
   };
   const actualsResult = computeOutlook(actualsInputs);

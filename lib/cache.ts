@@ -13,7 +13,10 @@ const REVALIDATE_SECONDS = 300;
 // values. Bump this whenever query/calculation logic changes to bust every
 // cached entry on the next deploy.
 //   v3: week changed to Tuesday->Monday
-const CACHE_VERSION = "v3";
+//   v4: Map-returning queries now return plain objects (cached Maps came
+//       back as {} and crashed /outlook and /budget); Australia trip fund;
+//       outlook goal date moved to 2027-06-30
+const CACHE_VERSION = "v4";
 
 // Wrap a DB read so its result is cached across requests/navigations and
 // served from Next's Data Cache instead of hitting Neon every time. Arguments

@@ -17,8 +17,10 @@ const WEEK_OPTS = { weekStartsOn: 2 as const };
 // The household budget tracking starts here.
 export const BUDGET_START = "2026-06-01";
 
-// Single end-of-year savings target date the Outlook projection runs to.
-export const OUTLOOK_GOAL_DATE = "2026-12-20";
+// Single savings target date the Outlook projection runs to. Was 2026-12-20
+// (end-of-year 2026); rolled to mid-2027 so the outlook stays useful after
+// the Australia trip.
+export const OUTLOOK_GOAL_DATE = "2027-06-30";
 
 // Whole months remaining between today and the outlook goal date (>= 0).
 // "Full months ahead" - the number of monthly income/spend cycles left.

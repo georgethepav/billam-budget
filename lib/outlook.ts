@@ -22,6 +22,10 @@ export type OutlookInputs = {
   // The projection reserves only the unspent remainder.
   holidayFundPence: number;
   holidaySpentPence: number;
+  // Australia trip budget and what has already been paid towards it. As
+  // with the holiday fund, only the still-to-pay remainder is reserved.
+  australiaFundPence: number;
+  australiaSpentPence: number;
   // Full months left until the goal date.
   monthsRemaining: number;
   // The single savings goal we're aiming at by the goal date.
@@ -48,6 +52,10 @@ export type OutlookResult = {
   holidayFundPence: number;
   holidaySpentPence: number;
   holidayReservePence: number;
+  // Australia trip breakdown for display.
+  australiaFundPence: number;
+  australiaSpentPence: number;
+  australiaReservePence: number;
 };
 
 export function computeOutlook(i: OutlookInputs): OutlookResult {
@@ -67,14 +75,23 @@ export function computeOutlook(i: OutlookInputs): OutlookResult {
     Math.round(i.holidayFundPence - i.holidaySpentPence)
   );
 
+  const australiaReservePence = Math.max(
+    0,
+    Math.round(i.australiaFundPence - i.australiaSpentPence)
+  );
+
   const totalSpentPence = Math.round(
-    monthlyOutflowPence * m + i.plannedTotalPence + holidayReservePence
+    monthlyOutflowPence * m +
+      i.plannedTotalPence +
+      holidayReservePence +
+      australiaReservePence
   );
   const projectedSavedPence = Math.round(
     i.startingSavedPence +
       monthlySurplusPence * m -
       i.plannedTotalPence -
-      holidayReservePence
+      holidayReservePence -
+      australiaReservePence
   );
 
   const goalMetPence = Math.max(
@@ -100,6 +117,7 @@ export function computeOutlook(i: OutlookInputs): OutlookResult {
     })),
     { key: "buffer", label: "Buffer", pence: Math.round(i.monthlyBufferPence * m) },
     { key: "holiday", label: "Holiday 2026", pence: holidayReservePence },
+    { key: "australia", label: "Australia trip", pence: australiaReservePence },
     { key: "planned", label: "Planned payments", pence: Math.round(i.plannedTotalPence) },
   ].filter((s) => s.pence > 0);
 
@@ -117,5 +135,8 @@ export function computeOutlook(i: OutlookInputs): OutlookResult {
     holidayFundPence: i.holidayFundPence,
     holidaySpentPence: i.holidaySpentPence,
     holidayReservePence,
+    australiaFundPence: i.australiaFundPence,
+    australiaSpentPence: i.australiaSpentPence,
+    australiaReservePence,
   };
 }

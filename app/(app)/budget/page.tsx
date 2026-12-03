@@ -46,8 +46,7 @@ export default async function BudgetPage() {
     6
   );
 
-  const actualsObj: Record<string, number> = {};
-  for (const [k, v] of actuals) actualsObj[k] = v;
+  const actualsObj: Record<string, number> = actuals;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -61,7 +60,7 @@ export default async function BudgetPage() {
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-3">
           <div>
-            <CardTitle className="text-base">End-of-year outlook</CardTitle>
+            <CardTitle className="text-base">Outlook</CardTitle>
             <CardDescription>
               Projected by {formatDisplayDate(outlook.goalDate)} if the budget
               below holds.
